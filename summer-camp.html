@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wildpine — Summer Camps Under Open Sky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky-1:#ffd9a0; --sky-2:#ff9f6b; --sky-3:#ff6b6b;
+  --pine:#1f4d3a; --pine-2:#2f6b4f; --moss:#7fb069; --lake:#2a9d8f; --lake-2:#56c4b8;
+  --sun:#ffc145; --sand:#fff6e9; --ink:#1b1b1f; --ink-2:#4a4a55; --cream:#fffaf2;
+  --night:#0d1b2a; --night-2:#1b263b; --ember:#ff7b2e;
+  --radius:28px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --spring: cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.02}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+img,svg{display:block}
+::selection{background:var(--sun);color:var(--ink)}
+
+/* ---------- Loader ---------- */
+#loader{position:fixed;inset:0;z-index:999;background:var(--pine);display:grid;place-items:center;transition:clip-path 1.1s var(--ease)}
+#loader.done{clip-path:circle(0% at 50% 50%);pointer-events:none}
+.loader-inner{text-align:center;color:var(--sand)}
+.loader-sun{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,var(--sun) 55%,var(--ember));box-shadow:0 0 60px var(--sun);animation:rise 1.4s var(--ease) infinite alternate}
+@keyframes rise{from{transform:translateY(16px) scale(.92)}to{transform:translateY(-8px) scale(1)}}
+.loader-word{font-family:Fraunces;font-size:28px;font-weight:700;letter-spacing:.08em}
+.loader-word span{display:inline-block;opacity:0;transform:translateY(20px);animation:pop .6s var(--spring) forwards}
+
+/* ---------- Progress + cursor ---------- */
+#progress{position:fixed;top:0;left:0;height:4px;width:0;z-index:200;background:linear-gradient(90deg,var(--sun),var(--ember),var(--lake));border-radius:0 4px 4px 0}
+.cursor-dot,.cursor-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:300;border-radius:50%;transform:translate(-50%,-50%)}
+.cursor-dot{width:8px;height:8px;background:var(--ember)}
+.cursor-ring{width:40px;height:40px;border:2px solid var(--ember);transition:width .25s var(--ease),height .25s var(--ease),background .25s;mix-blend-mode:multiply}
+.cursor-ring.hover{width:70px;height:70px;background:rgba(255,193,69,.25)}
+@media (hover:none){.cursor-dot,.cursor-ring{display:none}}
+
+/* ---------- Nav ---------- */
+nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:28px;padding:10px 12px 10px 24px;border-radius:999px;background:rgba(255,250,242,.55);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.6);box-shadow:0 10px 40px rgba(31,77,58,.12);transition:transform .5s var(--ease),background .3s;width:max-content;max-width:calc(100% - 24px)}
+nav.hide{transform:translate(-50%,-120px)}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces;font-weight:900;font-size:22px;color:var(--pine)}
+.logo svg{width:30px;height:30px}
+.nav-links{display:flex;gap:6px}
+.nav-links a{position:relative;padding:8px 14px;border-radius:999px;font-weight:500;font-size:14px;color:var(--ink-2);transition:color .2s}
+.nav-links a::before{content:"";position:absolute;inset:0;border-radius:999px;background:var(--pine);transform:scale(.6);opacity:0;transition:.3s var(--ease);z-index:-1}
+.nav-links a:hover{color:var(--sand)}
+.nav-links a:hover::before{transform:scale(1);opacity:1}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font-weight:600;font-size:15px;overflow:hidden;isolation:isolate;transition:transform .3s var(--spring),box-shadow .3s}
+.btn-primary{background:var(--ink);color:var(--sand)}
+.btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,var(--ember),var(--sun));transform:translateY(101%);transition:transform .45s var(--ease);z-index:-1}
+.btn-primary:hover::after{transform:translateY(0)}
+.btn-primary:hover{color:var(--ink);transform:translateY(-2px);box-shadow:0 14px 30px rgba(255,123,46,.35)}
+.btn-ghost{background:rgba(255,255,255,.7);color:var(--ink);border:1.5px solid rgba(27,27,31,.12)}
+.btn-ghost:hover{transform:translateY(-2px);background:#fff}
+.btn .arrow{transition:transform .3s var(--ease)}
+.btn:hover .arrow{transform:translateX(4px)}
+.nav-cta{padding:10px 20px;font-size:14px}
+.burger{display:none;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--sand);place-items:center}
+@media(max-width:860px){.nav-links{display:none}.burger{display:grid}nav{gap:14px}
+  .nav-links.open{display:flex;flex-direction:column;position:absolute;top:64px;left:0;right:0;background:var(--cream);padding:12px;border-radius:24px;box-shadow:0 20px 40px rgba(0,0,0,.12)}}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;height:100vh;min-height:720px;overflow:hidden;background:linear-gradient(180deg,#ffe9c7 0%,var(--sky-1) 30%,var(--sky-2) 62%,var(--sky-3) 100%)}
+.hero .sun{position:absolute;left:50%;top:44%;width:min(38vw,440px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 50% 40%,#fff7d6,var(--sun) 50%,#ff8f3a 100%);box-shadow:0 0 120px 40px rgba(255,193,69,.55)}
+.hero .sun::after{content:"";position:absolute;inset:-60%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.18) 0 6deg,transparent 6deg 18deg);animation:spin 60s linear infinite;mask:radial-gradient(circle,#000 30%,transparent 70%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.layer{position:absolute;left:-5%;width:110%;bottom:0;will-change:transform}
+.layer svg{width:100%;height:auto}
+.cloud{position:absolute;opacity:.85;animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.birds{position:absolute;top:22%;left:-10%;animation:fly 26s linear infinite}
+@keyframes fly{from{transform:translate(0,0)}50%{transform:translate(60vw,-40px)}to{transform:translate(125vw,10px)}}
+.birds path{animation:flap .5s ease-in-out infinite alternate;transform-origin:center}
+@keyframes flap{to{transform:scaleY(.4)}}
+.hero-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;z-index:5;margin-top:-8vh}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--pine)}
+.eyebrow .pulse{width:8px;height:8px;border-radius:50%;background:var(--lake);box-shadow:0 0 0 0 var(--lake);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(42,157,143,0)}100%{box-shadow:0 0 0 0 rgba(42,157,143,0)}}
+.hero h1{font-size:clamp(56px,11vw,168px);font-weight:900;color:var(--ink);margin:22px 0 18px;line-height:.9}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .word{display:inline-block;transform:translateY(110%);transition:transform 1.1s var(--ease)}
+.hero.ready h1 .word{transform:translateY(0)}
+.hero h1 em{font-style:italic;font-weight:400;color:var(--pine);position:relative}
+.hero h1 em svg{position:absolute;left:-2%;bottom:-.08em;width:104%;height:.3em;overflow:visible}
+.hero h1 em svg path{stroke-dasharray:600;stroke-dashoffset:600;transition:stroke-dashoffset 1.4s var(--ease) 1.4s}
+.hero.ready h1 em svg path{stroke-dashoffset:0}
+.hero p.lead{max-width:560px;font-size:clamp(16px,1.6vw,19px);line-height:1.6;color:#3a2a20;opacity:0;transform:translateY(20px);transition:1s var(--ease) .9s}
+.hero .ctas{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;justify-content:center;opacity:0;transform:translateY(20px);transition:1s var(--ease) 1.1s}
+.hero.ready p.lead,.hero.ready .ctas{opacity:1;transform:none}
+.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:6;color:var(--sand);font-size:12px;letter-spacing:.2em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mouse{width:24px;height:38px;border:2px solid var(--sand);border-radius:14px;position:relative}
+.mouse::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;border-radius:2px;background:var(--sand);transform:translateX(-50%);animation:wheel 1.6s infinite}
+@keyframes wheel{to{transform:translate(-50%,12px);opacity:0}}
+
+/* ---------- Marquee ---------- */
+.marquee{background:var(--pine);color:var(--sand);padding:22px 0;overflow:hidden;position:relative;z-index:4;transform:rotate(-1.5deg) scale(1.03);margin-top:-30px;box-shadow:0 20px 50px rgba(0,0,0,.15)}
+.marquee-track{display:flex;gap:48px;width:max-content;animation:marq 32s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee span{font-family:Fraunces;font-size:clamp(22px,3vw,36px);font-weight:700;display:flex;align-items:center;gap:48px;white-space:nowrap}
+.marquee span i{font-style:normal;color:var(--sun)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ---------- Sections ---------- */
+section{position:relative;padding:140px 6vw}
+.wrap{max-width:1240px;margin:0 auto}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ember);display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";width:28px;height:2px;background:currentColor}
+.section-title{font-size:clamp(40px,6vw,84px);font-weight:900;margin:18px 0 22px}
+.section-title em{font-style:italic;font-weight:400;color:var(--lake)}
+.section-sub{font-size:18px;line-height:1.65;color:var(--ink-2);max-width:580px}
+.reveal{opacity:0;transform:translateY(60px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.split-text .ch{display:inline-block;opacity:0;transform:translateY(.5em) rotate(8deg);transition:.6s var(--spring)}
+.split-text.in .ch{opacity:1;transform:none}
+
+/* ---------- Programs ---------- */
+.programs-head{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap;margin-bottom:64px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:10px 18px;border-radius:999px;border:1.5px solid rgba(27,27,31,.14);font-weight:600;font-size:14px;transition:.3s var(--ease)}
+.chip:hover{border-color:var(--ink)}
+.chip.active{background:var(--ink);color:var(--sand);border-color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.card{position:relative;border-radius:var(--radius);overflow:hidden;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.04),0 20px 50px -20px rgba(31,77,58,.25);transform-style:preserve-3d;transition:transform .2s ease-out,box-shadow .4s,opacity .4s,scale .4s var(--spring)}
+.card.filtered{opacity:.15;scale:.94;pointer-events:none}
+.card:hover{box-shadow:0 2px 0 rgba(0,0,0,.04),0 40px 80px -24px rgba(31,77,58,.45)}
+.card-art{height:240px;position:relative;overflow:hidden}
+.card-art svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .8s var(--ease)}
+.card:hover .card-art svg{transform:scale(1.08)}
+.card-tag{position:absolute;top:16px;left:16px;z-index:2;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.85);backdrop-filter:blur(6px);font-size:12px;font-weight:700;letter-spacing:.04em}
+.card-age{position:absolute;top:16px;right:16px;z-index:2;width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--sand);display:grid;place-items:center;text-align:center;font-size:10px;font-weight:600;line-height:1.1}
+.card-age b{display:block;font-family:Fraunces;font-size:17px}
+.card-body{padding:26px 26px 28px}
+.card h3{font-size:28px;margin-bottom:10px}
+.card p{color:var(--ink-2);line-height:1.6;font-size:15px}
+.card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:18px;border-top:1px dashed rgba(27,27,31,.15)}
+.price{font-family:Fraunces;font-size:24px;font-weight:700}
+.price small{font-family:Inter;font-size:13px;color:var(--ink-2);font-weight:500}
+.go{width:46px;height:46px;border-radius:50%;background:var(--sand);display:grid;place-items:center;transition:.4s var(--spring)}
+.card:hover .go{background:var(--ember);color:#fff;transform:rotate(-45deg)}
+.card .shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.35),transparent 40%);opacity:0;transition:opacity .3s;z-index:3}
+.card:hover .shine{opacity:1}
+
+/* ---------- Stats ---------- */
+.stats{background:var(--lake);color:#fff;overflow:hidden}
+.stats .waves{position:absolute;left:0;right:0;top:-1px;width:100%;height:120px}
+.stats .waves-b{top:auto;bottom:-1px;transform:scaleY(-1)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;position:relative;z-index:2}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat{padding:34px 28px;border-radius:var(--radius);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px)}
+.stat .num{font-family:Fraunces;font-size:clamp(48px,6vw,80px);font-weight:900;line-height:1}
+.stat .lbl{margin-top:10px;opacity:.85;font-size:15px}
+.stats .section-title em{color:var(--sun)}
+.bubbles span{position:absolute;bottom:-40px;border-radius:50%;background:rgba(255,255,255,.18);animation:bubble linear infinite}
+@keyframes bubble{to{transform:translateY(-120vh) translateX(40px);opacity:0}}
+
+/* ---------- Day timeline ---------- */
+.day{background:var(--sand)}
+.day-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:80px;align-items:start}
+@media(max-width:900px){.day-grid{grid-template-columns:1fr;gap:40px}}
+.day-sticky{position:sticky;top:120px}
+.clock{width:min(100%,380px);aspect-ratio:1;margin-top:40px;position:relative}
+.clock svg{width:100%;height:100%}
+.clock-hand{transform-origin:200px 200px;transition:transform 1s var(--spring)}
+.clock-label{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+.clock-label b{font-family:Fraunces;font-size:44px;display:block}
+.clock-label span{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.timeline{position:relative;padding-left:44px}
+.timeline::before{content:"";position:absolute;left:12px;top:8px;bottom:8px;width:2px;background:rgba(27,27,31,.1)}
+.timeline .fill{position:absolute;left:12px;top:8px;width:2px;height:0;background:linear-gradient(var(--sun),var(--ember),var(--lake),var(--night));transition:height .2s linear}
+.t-item{position:relative;padding:30px 30px 30px 32px;margin-bottom:22px;border-radius:24px;background:#fff;box-shadow:0 10px 30px -18px rgba(0,0,0,.2);transition:.5s var(--ease)}
+.t-item::before{content:"";position:absolute;left:-40px;top:36px;width:18px;height:18px;border-radius:50%;background:var(--sand);border:3px solid rgba(27,27,31,.2);transition:.4s var(--spring)}
+.t-item.active{transform:translateX(10px);box-shadow:0 24px 50px -20px rgba(255,123,46,.45)}
+.t-item.active::before{background:var(--ember);border-color:var(--ember);transform:scale(1.3);box-shadow:0 0 0 6px rgba(255,123,46,.2)}
+.t-time{font-weight:700;color:var(--ember);font-size:13px;letter-spacing:.1em}
+.t-item h4{font-size:26px;margin:6px 0 8px}
+.t-item p{color:var(--ink-2);line-height:1.6}
+.t-emoji{position:absolute;right:24px;top:24px;font-size:34px;transition:transform .5s var(--spring)}
+.t-item.active .t-emoji{transform:scale(1.25) rotate(-10deg)}
+
+/* ---------- Gallery (horizontal scroll) ---------- */
+.gallery{padding:0;height:300vh;background:var(--ink);color:var(--sand)}
+.gallery-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.gallery-head{padding:0 6vw;margin-bottom:40px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.gallery .section-title{margin:12px 0 0}
+.gallery .section-title em{color:var(--sun)}
+.g-track{display:flex;gap:28px;padding:0 6vw;will-change:transform}
+.g-item{flex:0 0 auto;width:min(70vw,460px);height:min(58vh,520px);border-radius:var(--radius);overflow:hidden;position:relative}
+.g-item:nth-child(even){margin-top:60px}
+.g-item svg{width:100%;height:100%}
+.g-cap{position:absolute;left:20px;bottom:20px;right:20px;display:flex;justify-content:space-between;align-items:end}
+.g-cap h4{font-size:30px;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.g-cap span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);color:#fff}
+.g-progress{margin:40px 6vw 0;height:3px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
+.g-progress div{height:100%;width:0;background:var(--sun)}
+
+/* ---------- Campfire night ---------- */
+.night{background:radial-gradient(ellipse at 50% 100%,#3b1d0e 0%,var(--night-2) 40%,var(--night) 80%);color:var(--sand);overflow:hidden;min-height:100vh;display:flex;align-items:center}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+.night-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;position:relative;z-index:2}
+@media(max-width:900px){.night-grid{grid-template-columns:1fr}}
+.night .section-title em{color:var(--ember)}
+.night .section-sub{color:rgba(255,246,233,.75)}
+.fire-wrap{position:relative;height:520px;display:grid;place-items:end center}
+#fire{position:absolute;inset:0;width:100%;height:100%}
+.fire-glow{position:absolute;bottom:40px;left:50%;width:420px;height:420px;transform:translateX(-50%);background:radial-gradient(circle,rgba(255,123,46,.55),transparent 65%);filter:blur(20px);animation:flicker 2.2s infinite alternate}
+@keyframes flicker{0%{opacity:.7;transform:translateX(-50%) scale(.95)}40%{opacity:1}60%{opacity:.8;transform:translateX(-50%) scale(1.05)}100%{opacity:.95}}
+.logs{position:relative;z-index:3;margin-bottom:30px}
+.story{margin-top:34px;padding:26px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);min-height:140px}
+.story q{font-family:Fraunces;font-style:italic;font-size:22px;line-height:1.45;display:block;quotes:none}
+.story .typed-cursor{display:inline-block;width:2px;height:1em;background:var(--ember);vertical-align:middle;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.story-btns{display:flex;gap:10px;margin-top:20px}
+.story-btns .btn-ghost{background:rgba(255,255,255,.08);color:var(--sand);border-color:rgba(255,255,255,.18)}
+
+/* ---------- Testimonials ---------- */
+.testi{background:var(--cream);overflow:hidden}
+.testi-stage{position:relative;margin-top:60px;height:380px}
+.t-card{position:absolute;left:50%;top:0;width:min(640px,90vw);padding:44px;border-radius:var(--radius);background:#fff;box-shadow:0 30px 70px -30px rgba(0,0,0,.3);transition:transform .8s var(--ease),opacity .8s var(--ease),filter .8s;transform-origin:50% 120%}
+.t-card .quote{font-family:Fraunces;font-size:clamp(20px,2.3vw,28px);line-height:1.4}
+.t-card .who{display:flex;align-items:center;gap:14px;margin-top:28px}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:Fraunces;font-weight:700;color:#fff;font-size:20px}
+.who b{display:block}.who span{font-size:14px;color:var(--ink-2)}
+.stars{color:var(--sun);letter-spacing:3px;margin-bottom:16px;font-size:18px}
+.t-nav{display:flex;justify-content:center;gap:12px;margin-top:20px}
+.t-nav button{width:54px;height:54px;border-radius:50%;border:1.5px solid rgba(27,27,31,.15);display:grid;place-items:center;transition:.3s var(--spring)}
+.t-nav button:hover{background:var(--ink);color:var(--sand);transform:scale(1.08)}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.dots i{width:8px;height:8px;border-radius:8px;background:rgba(27,27,31,.2);transition:.4s var(--ease)}
+.dots i.on{width:28px;background:var(--ember)}
+
+/* ---------- Pricing ---------- */
+.pricing{background:linear-gradient(180deg,var(--cream),#ffeccf)}
+.toggle{display:inline-flex;margin-top:30px;padding:6px;border-radius:999px;background:#fff;box-shadow:0 8px 24px -12px rgba(0,0,0,.2);position:relative}
+.toggle button{position:relative;z-index:2;padding:10px 22px;font-weight:600;font-size:14px;border-radius:999px;transition:color .3s}
+.toggle button.on{color:var(--sand)}
+.toggle .pill{position:absolute;top:6px;bottom:6px;left:6px;border-radius:999px;background:var(--ink);transition:.5s var(--spring)}
+.save{font-size:11px;background:var(--moss);color:#fff;padding:2px 7px;border-radius:999px;margin-left:6px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px;align-items:stretch}
+@media(max-width:960px){.plans{grid-template-columns:1fr}}
+.plan{padding:40px 34px;border-radius:var(--radius);background:#fff;position:relative;transition:transform .5s var(--spring);display:flex;flex-direction:column}
+.plan:hover{transform:translateY(-10px)}
+.plan.featured{background:var(--pine);color:var(--sand);transform:scale(1.04)}
+.plan.featured:hover{transform:scale(1.04) translateY(-10px)}
+.plan.featured::before{content:"";position:absolute;inset:-2px;border-radius:calc(var(--radius) + 2px);padding:2px;background:conic-gradient(from var(--ang,0deg),var(--sun),var(--ember),var(--lake),var(--moss),var(--sun));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ang 4s linear infinite}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes ang{to{--ang:360deg}}
+.badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--sun);color:var(--ink);font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;letter-spacing:.06em;white-space:nowrap}
+.plan h3{font-size:30px}
+.plan .desc{margin:8px 0 24px;color:var(--ink-2);font-size:15px}
+.plan.featured .desc{color:rgba(255,246,233,.7)}
+.plan .amt{font-family:Fraunces;font-size:64px;font-weight:900;line-height:1;display:flex;align-items:flex-start;gap:4px}
+.plan .amt sup{font-size:24px;margin-top:10px}
+.plan .per{font-size:14px;color:var(--ink-2);margin-top:6px}
+.plan.featured .per{color:rgba(255,246,233,.7)}
+.plan ul{list-style:none;margin:28px 0 32px;display:grid;gap:12px;flex:1}
+.plan li{display:flex;gap:10px;font-size:15px;align-items:flex-start}
+.plan li::before{content:"✓";flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(127,176,105,.18);color:var(--pine-2);font-size:12px;font-weight:700}
+.plan.featured li::before{background:rgba(255,193,69,.2);color:var(--sun)}
+.plan .btn{justify-content:center}
+.plan.featured .btn-primary{background:var(--sun);color:var(--ink)}
+
+/* ---------- FAQ ---------- */
+.faq-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:80px}
+@media(max-width:900px){.faq-grid{grid-template-columns:1fr;gap:30px}}
+.faq-item{border-bottom:1px solid rgba(27,27,31,.12)}
+.faq-q{width:100%;text-align:left;padding:26px 0;display:flex;justify-content:space-between;align-items:center;gap:20px;font-family:Fraunces;font-size:22px;font-weight:700}
+.faq-q .plus{flex:0 0 40px;height:40px;border-radius:50%;background:var(--sand);position:relative;transition:.4s var(--spring)}
+.faq-q .plus::before,.faq-q .plus::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;background:var(--ink);transform:translate(-50%,-50%);transition:.4s var(--ease)}
+.faq-q .plus::after{transform:translate(-50%,-50%) rotate(90deg)}
+.faq-item.open .plus{background:var(--ember);transform:rotate(180deg)}
+.faq-item.open .plus::before,.faq-item.open .plus::after{background:#fff}
+.faq-item.open .plus::after{transform:translate(-50%,-50%) rotate(0)}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.faq-item.open .faq-a{grid-template-rows:1fr}
+.faq-a>div{overflow:hidden}
+.faq-a p{padding-bottom:26px;color:var(--ink-2);line-height:1.7;max-width:620px}
+
+/* ---------- CTA / signup ---------- */
+.cta{padding:60px 6vw 140px}
+.cta-box{position:relative;border-radius:40px;overflow:hidden;padding:90px 6vw;background:var(--ink);color:var(--sand);text-align:center;isolation:isolate}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.7;z-index:-1;animation:blobby 14s ease-in-out infinite alternate}
+.blob.b1{width:420px;height:420px;background:var(--ember);top:-120px;left:-80px}
+.blob.b2{width:380px;height:380px;background:var(--lake);bottom:-140px;right:-60px;animation-delay:-4s}
+.blob.b3{width:260px;height:260px;background:var(--sun);top:40%;left:55%;animation-delay:-8s}
+@keyframes blobby{0%{transform:translate(0,0) scale(1)}50%{transform:translate(80px,40px) scale(1.2)}100%{transform:translate(-40px,80px) scale(.9)}}
+.cta-box .section-title em{color:var(--sun)}
+.cta-box .section-sub{color:rgba(255,246,233,.75);margin:0 auto}
+.countdown{display:flex;justify-content:center;gap:14px;margin:40px 0}
+.cd{min-width:96px;padding:18px 10px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px)}
+.cd b{display:block;font-family:Fraunces;font-size:44px;line-height:1}
+.cd span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.signup{display:flex;gap:10px;max-width:520px;margin:0 auto;padding:8px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.signup input{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--sand);font:inherit;font-size:16px;padding:0 18px}
+.signup input::placeholder{color:rgba(255,246,233,.5)}
+.signup .btn-primary{background:var(--sun);color:var(--ink)}
+.form-msg{margin-top:16px;min-height:24px;font-weight:600;color:var(--sun)}
+
+/* ---------- Footer ---------- */
+footer{background:var(--pine);color:var(--sand);padding:90px 6vw 40px;position:relative;overflow:hidden}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+@media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}}
+footer h5{font-size:13px;letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-bottom:18px;font-family:Inter}
+footer ul{list-style:none;display:grid;gap:10px}
+footer li a{opacity:.85;transition:.2s}
+footer li a:hover{opacity:1;color:var(--sun);padding-left:6px}
+.giant{font-family:Fraunces;font-weight:900;font-size:clamp(80px,19vw,300px);line-height:.8;letter-spacing:-.05em;margin-top:70px;background:linear-gradient(180deg,rgba(255,246,233,.22),rgba(255,246,233,0));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;text-align:center}
+.foot-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:14px;opacity:.6;margin-top:20px}
+
+/* ---------- Confetti / toast ---------- */
+.confetti{position:fixed;width:10px;height:14px;z-index:500;pointer-events:none;border-radius:2px}
+.to-top{position:fixed;right:24px;bottom:24px;z-index:90;width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--sand);display:grid;place-items:center;transform:scale(0);transition:.4s var(--spring);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.to-top.show{transform:scale(1)}
+.to-top svg{position:absolute;inset:0;transform:rotate(-90deg)}
+
+@keyframes pop{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="loader-inner"><div class="loader-sun"></div><div class="loader-word" id="loaderWord">WILDPINE</div></div></div>
+<div id="progress"></div>
+<div class="cursor-dot"></div><div class="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#top" class="logo">
+    <svg viewBox="0 0 32 32"><circle cx="16" cy="12" r="6" fill="#ffc145"/><path d="M4 28 L12 14 L16 20 L20 12 L28 28Z" fill="#1f4d3a"/></svg>
+    Wildpine
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="#programs">Programs</a><a href="#day">A Day</a><a href="#gallery">Places</a><a href="#campfire">Campfire</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+  </div>
+  <a href="#join" class="btn btn-primary nav-cta">Enroll <span class="arrow">→</span></a>
+  <button class="burger" id="burger" aria-label="Menu">☰</button>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="sun" data-depth="0.15"></div>
+  <svg class="cloud" style="top:12%;width:220px;animation-duration:70s;animation-delay:-20s" viewBox="0 0 200 60"><path d="M20 50 Q0 50 10 35 Q15 20 35 25 Q45 5 70 12 Q90 0 110 15 Q140 5 150 25 Q180 20 185 40 Q195 50 175 50Z" fill="#fff"/></svg>
+  <svg class="cloud" style="top:26%;width:150px;animation-duration:95s;animation-delay:-60s;opacity:.6" viewBox="0 0 200 60"><path d="M20 50 Q0 50 10 35 Q15 20 35 25 Q45 5 70 12 Q90 0 110 15 Q140 5 150 25 Q180 20 185 40 Q195 50 175 50Z" fill="#fff"/></svg>
+  <svg class="cloud" style="top:6%;width:280px;animation-duration:120s;animation-delay:-90s;opacity:.5" viewBox="0 0 200 60"><path d="M20 50 Q0 50 10 35 Q15 20 35 25 Q45 5 70 12 Q90 0 110 15 Q140 5 150 25 Q180 20 185 40 Q195 50 175 50Z" fill="#fff"/></svg>
+  <svg class="birds" width="120" height="50" viewBox="0 0 120 50"><g fill="none" stroke="#3a2a20" stroke-width="2.4" stroke-linecap="round"><path d="M10 20 q8 -10 16 0 q8 -10 16 0"/><path d="M60 10 q6 -8 12 0 q6 -8 12 0" style="animation-delay:.2s"/><path d="M45 38 q5 -6 10 0 q5 -6 10 0" style="animation-delay:.35s"/></g></svg>
+
+  <div class="layer" data-depth="0.25" style="bottom:22vh">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#e9846a" d="M0 220 L120 140 L220 190 L360 80 L480 170 L600 110 L760 200 L880 90 L1020 180 L1140 120 L1280 190 L1440 130 L1440 320 L0 320Z"/></svg>
+  </div>
+  <div class="layer" data-depth="0.4" style="bottom:12vh">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#b8605a" d="M0 240 L160 150 L300 220 L440 120 L600 230 L760 140 L920 230 L1080 130 L1240 220 L1440 150 L1440 320 L0 320Z"/></svg>
+  </div>
+  <div class="layer" data-depth="0.6" style="bottom:4vh">
+    <svg viewBox="0 0 1440 260" preserveAspectRatio="none"><defs><linearGradient id="lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56c4b8"/><stop offset="1" stop-color="#2a9d8f"/></linearGradient></defs>
+      <rect y="150" width="1440" height="110" fill="url(#lk)"/>
+      <g fill="#fff" opacity=".5"><rect x="520" y="170" width="140" height="3" rx="2"><animate attributeName="x" values="520;560;520" dur="5s" repeatCount="indefinite"/></rect><rect x="760" y="190" width="90" height="3" rx="2"><animate attributeName="x" values="760;720;760" dur="6s" repeatCount="indefinite"/></rect><rect x="600" y="215" width="200" height="3" rx="2"><animate attributeName="width" values="200;120;200" dur="4s" repeatCount="indefinite"/></rect></g>
+      <path fill="#6b3a4a" d="M0 160 L80 120 L180 150 L260 110 L340 155 L0 155Z M1100 155 L1180 105 L1280 140 L1360 100 L1440 130 L1440 155Z"/>
+    </svg>
+  </div>
+  <div class="layer" data-depth="0.9" style="bottom:-2px">
+    <svg viewBox="0 0 1440 220" preserveAspectRatio="none" id="pines"></svg>
+  </div>
+
+  <div class="hero-content">
+    <span class="eyebrow"><span class="pulse"></span>Summer 2027 · Enrollment open</span>
+    <h1>
+      <span class="line"><span class="word">The best</span></span>
+      <span class="line"><span class="word">summer <em>ever<svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M5 20 Q75 2 150 16 T295 10" fill="none" stroke="#ff7b2e" stroke-width="7" stroke-linecap="round"/></svg></em></span></span>
+    </h1>
+    <p class="lead">Lakes to paddle, peaks to climb, stars to name and friends to keep for life. Wildpine runs eight weeks of unplugged adventure for curious kids, ages 7–17.</p>
+    <div class="ctas">
+      <a href="#programs" class="btn btn-primary magnetic">Explore programs <span class="arrow">→</span></a>
+      <a href="#day" class="btn btn-ghost magnetic">▶ See a day at camp</a>
+    </div>
+  </div>
+  <div class="scroll-hint"><div class="mouse"></div>Scroll</div>
+</header>
+
+<div class="marquee"><div class="marquee-track" id="marq"></div></div>
+
+<!-- PROGRAMS -->
+<section id="programs">
+  <div class="wrap">
+    <div class="programs-head">
+      <div>
+        <div class="kicker reveal">Our programs</div>
+        <h2 class="section-title split-text">Pick your <em>adventure</em></h2>
+        <p class="section-sub reveal">Six signature tracks, each led by trained counselors who love what they teach. Mix and match across sessions.</p>
+      </div>
+      <div class="filters reveal" id="filters">
+        <button class="chip active" data-f="all">All</button>
+        <button class="chip" data-f="water">Water</button>
+        <button class="chip" data-f="land">Land</button>
+        <button class="chip" data-f="create">Create</button>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <svg class="waves" viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#fffaf2"><animate attributeName="d" dur="8s" repeatCount="indefinite" values="M0 0 H1440 V60 Q1080 110 720 60 T0 60Z;M0 0 H1440 V70 Q1080 20 720 70 T0 50Z;M0 0 H1440 V60 Q1080 110 720 60 T0 60Z"/></path></svg>
+  <div class="bubbles" id="bubbles"></div>
+  <div class="wrap" style="padding-top:40px">
+    <div class="kicker reveal" style="color:var(--sun)">By the numbers</div>
+    <h2 class="section-title split-text">Forty years of <em>sunburnt</em> joy</h2>
+    <div class="stats-grid" style="margin-top:50px">
+      <div class="stat reveal"><div class="num" data-count="1987">0</div><div class="lbl">Year our first campfire was lit</div></div>
+      <div class="stat reveal" style="transition-delay:.1s"><div class="num" data-count="640" data-suffix=" ac">0</div><div class="lbl">Acres of forest and shoreline</div></div>
+      <div class="stat reveal" style="transition-delay:.2s"><div class="num" data-count="4" data-suffix=":1">0</div><div class="lbl">Camper to counselor ratio</div></div>
+      <div class="stat reveal" style="transition-delay:.3s"><div class="num" data-count="96" data-suffix="%">0</div><div class="lbl">Of campers come back next year</div></div>
+    </div>
+  </div>
+  <svg class="waves waves-b" viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#fff6e9"><animate attributeName="d" dur="9s" repeatCount="indefinite" values="M0 0 H1440 V60 Q1080 10 720 60 T0 60Z;M0 0 H1440 V50 Q1080 100 720 50 T0 70Z;M0 0 H1440 V60 Q1080 10 720 60 T0 60Z"/></path></svg>
+</section>
+
+<!-- DAY -->
+<section class="day" id="day">
+  <div class="wrap day-grid">
+    <div class="day-sticky">
+      <div class="kicker reveal">A day at Wildpine</div>
+      <h2 class="section-title split-text">Sunrise to <em>starlight</em></h2>
+      <p class="section-sub reveal">Every day has a rhythm: structured enough to feel safe, loose enough for surprises. Scroll to see the clock move.</p>
+      <div class="clock reveal">
+        <svg viewBox="0 0 400 400">
+          <defs><linearGradient id="dial" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc145"/><stop offset=".5" stop-color="#ff7b2e"/><stop offset="1" stop-color="#1b263b"/></linearGradient></defs>
+          <circle cx="200" cy="200" r="190" fill="#fff"/>
+          <circle cx="200" cy="200" r="176" fill="none" stroke="url(#dial)" stroke-width="10" stroke-dasharray="1106" stroke-dashoffset="1106" id="dialArc" transform="rotate(-90 200 200)" stroke-linecap="round"/>
+          <g id="ticks"></g>
+          <g class="clock-hand" id="hand"><line x1="200" y1="200" x2="200" y2="62" stroke="#1b1b1f" stroke-width="6" stroke-linecap="round"/><circle cx="200" cy="62" r="12" fill="#ff7b2e"/></g>
+          <circle cx="200" cy="200" r="10" fill="#1b1b1f"/>
+        </svg>
+        <div class="clock-label"><div style="margin-top:110px"><b id="clockTime">7:00</b><span id="clockLbl">Wake up</span></div></div>
+      </div>
+    </div>
+    <div class="timeline" id="timeline"><div class="fill" id="tlFill"></div></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="gallery-sticky">
+    <div class="gallery-head">
+      <div><div class="kicker">Places you'll love</div><h2 class="section-title">Our <em>backyard</em></h2></div>
+      <p style="max-width:340px;opacity:.7;line-height:1.6">Keep scrolling. Six corners of camp, each with its own stories and traditions.</p>
+    </div>
+    <div class="g-track" id="gTrack"></div>
+    <div class="g-progress"><div id="gProg"></div></div>
+  </div>
+</section>
+
+<!-- CAMPFIRE -->
+<section class="night" id="campfire">
+  <canvas id="stars"></canvas>
+  <div class="wrap night-grid">
+    <div>
+      <div class="kicker reveal" style="color:var(--sun)">After dark</div>
+      <h2 class="section-title split-text">Stories by the <em>fire</em></h2>
+      <p class="section-sub reveal">Every night ends with songs, s'mores and a story or two. Click the fire to throw on a log, or grab a story below.</p>
+      <div class="story reveal"><q id="storyText"></q><span class="typed-cursor"></span></div>
+      <div class="story-btns reveal">
+        <button class="btn btn-ghost" id="nextStory">🔥 Tell another</button>
+      </div>
+    </div>
+    <div class="fire-wrap" id="fireWrap">
+      <div class="fire-glow"></div>
+      <canvas id="fire"></canvas>
+      <svg class="logs" width="260" height="70" viewBox="0 0 260 70">
+        <rect x="20" y="28" width="220" height="26" rx="13" fill="#5a3418" transform="rotate(-12 130 41)"/>
+        <rect x="20" y="28" width="220" height="26" rx="13" fill="#6e4122" transform="rotate(12 130 41)"/>
+        <ellipse cx="34" cy="52" rx="10" ry="12" fill="#c98a55" transform="rotate(12 130 41)"/>
+        <ellipse cx="226" cy="52" rx="10" ry="12" fill="#c98a55" transform="rotate(-12 130 41)"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi">
+  <div class="wrap" style="text-align:center">
+    <div class="kicker reveal" style="justify-content:center">Kind words</div>
+    <h2 class="section-title split-text">Parents &amp; campers <em>agree</em></h2>
+    <div class="testi-stage" id="tStage"></div>
+    <div class="t-nav"><button id="tPrev" aria-label="Previous">←</button><button id="tNext" aria-label="Next">→</button></div>
+    <div class="dots" id="tDots"></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="wrap" style="text-align:center">
+    <div class="kicker reveal" style="justify-content:center">Sessions &amp; pricing</div>
+    <h2 class="section-title split-text">Choose your <em>stay</em></h2>
+    <p class="section-sub reveal" style="margin:0 auto">Every session includes lodging, meals, gear and all activities. Need-based scholarships cover up to 100% of tuition.</p>
+    <div class="toggle reveal" id="toggle"><span class="pill" id="pill"></span><button class="on" data-mode="day">Day camp</button><button data-mode="over">Overnight <span class="save">POPULAR</span></button></div>
+    <div class="plans" id="plans"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap faq-grid">
+    <div>
+      <div class="kicker reveal">Questions</div>
+      <h2 class="section-title split-text">Good to <em>know</em></h2>
+      <p class="section-sub reveal">Can't find what you're after? Our camp directors answer every email personally, usually within a day.</p>
+    </div>
+    <div id="faqList"></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta" id="join">
+  <div class="cta-box reveal">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="kicker" style="justify-content:center;color:var(--sun)">Opening day countdown</div>
+    <h2 class="section-title">Save a spot by the <em>lake</em></h2>
+    <p class="section-sub">Spaces fill fast. Join the list and we'll send the full brochure, packing list and early-bird pricing.</p>
+    <div class="countdown" id="countdown"></div>
+    <form class="signup" id="signup">
+      <input type="email" placeholder="Parent's email address" required aria-label="Email">
+      <button class="btn btn-primary" type="submit">Join the list <span class="arrow">→</span></button>
+    </form>
+    <div class="form-msg" id="formMsg"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#top" class="logo" style="color:var(--sand)"><svg viewBox="0 0 32 32"><circle cx="16" cy="12" r="6" fill="#ffc145"/><path d="M4 28 L12 14 L16 20 L20 12 L28 28Z" fill="#7fb069"/></svg>Wildpine</a>
+        <p style="margin-top:16px;opacity:.75;line-height:1.7;max-width:320px">A fictional summer camp on the shore of Lake Ember. Built with sunshine, pine sap and a single HTML file.</p>
+      </div>
+      <div><h5>Camp</h5><ul><li><a href="#programs">Programs</a></li><li><a href="#day">Daily schedule</a></li><li><a href="#gallery">Facilities</a></li><li><a href="#campfire">Traditions</a></li></ul></div>
+      <div><h5>Families</h5><ul><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li><li><a href="#join">Enroll</a></li><li><a href="#faq">Scholarships</a></li></ul></div>
+      <div><h5>Say hi</h5><ul><li><a href="#join">Newsletter</a></li><li><a href="#top">Instagram</a></li><li><a href="#top">Visit us</a></li><li><a href="#top">Careers</a></li></ul></div>
+    </div>
+    <div class="giant">wildpine</div>
+    <div class="foot-bottom"><span>© 2027 Wildpine Summer Camps</span><span>Made with ☀️ &amp; 🌲</span></div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Back to top">
+  <svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="3"/><circle id="ttRing" cx="28" cy="28" r="26" fill="none" stroke="#ffc145" stroke-width="3" stroke-dasharray="163.4" stroke-dashoffset="163.4" stroke-linecap="round"/></svg>
+  ↑
+</button>
+
+<script>
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Loader ---------- */
+(()=>{const w=$('#loaderWord');w.innerHTML=[...w.textContent].map((c,i)=>`<span style="animation-delay:${i*.06}s">${c}</span>`).join('');
+addEventListener('load',()=>setTimeout(()=>{$('#loader').classList.add('done');$('.hero').classList.add('ready')},reduce?0:900));})();
+
+/* ---------- Pines ---------- */
+(()=>{let s='';const W=1440;for(let i=0;i<70;i++){const x=i*(W/62)-20+Math.sin(i*7)*12,h=90+Math.abs(Math.sin(i*1.7))*110,w=h*.42,b=220;
+const c=i%3?'#1f4d3a':'#173b2c';s+=`<path fill="${c}" d="M${x} ${b-h} L${x-w*.5} ${b-h*.45} L${x-w*.25} ${b-h*.45} L${x-w*.7} ${b} L${x+w*.7} ${b} L${x+w*.25} ${b-h*.45} L${x+w*.5} ${b-h*.45}Z"/>`}
+$('#pines').innerHTML=s+'<rect y="200" width="1440" height="20" fill="#173b2c"/>';})();
+
+/* ---------- Marquee ---------- */
+(()=>{const items=['Canoeing','✦','Archery','✦','Rock climbing','✦','Stargazing','✦','Pottery','✦','Sailing','✦','Theatre','✦','Trail hikes','✦','Campfire songs','✦'];
+const h=`<span>${items.map(t=>t==='✦'?'<i>✦</i>':t).join('')}</span>`;$('#marq').innerHTML=h+h;})();
+
+/* ---------- Program cards ---------- */
+const programs=[
+ {t:'Lake Explorers',cat:'water',tag:'🛶 Water',age:'7–11',p:'Paddle, swim and fish on Lake Ember. Kids earn their canoe badge and finish with an overnight island trip.',price:890,
+  art:`<rect width="400" height="240" fill="#bfe8e1"/><circle cx="310" cy="70" r="34" fill="#ffc145"/><path d="M0 130 L80 80 L150 120 L230 60 L320 120 L400 90 V240 H0Z" fill="#2f6b4f"/><rect y="150" width="400" height="90" fill="#2a9d8f"/><path d="M120 175 Q200 200 280 175 L270 185 Q200 205 130 185Z" fill="#ff7b2e"><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="3s" repeatCount="indefinite"/></path><path d="M200 120 L200 178" stroke="#5a3418" stroke-width="3"/><path d="M200 125 L240 165 L200 165Z" fill="#fff"/>`},
+ {t:'Summit Seekers',cat:'land',tag:'⛰️ Land',age:'12–17',p:'Multi-day backcountry hikes, rock climbing on real granite and wilderness first aid certification.',price:1240,
+  art:`<rect width="400" height="240" fill="#ffd9a0"/><circle cx="90" cy="70" r="28" fill="#fff3c4"/><path d="M0 240 L140 60 L210 140 L270 90 L400 240Z" fill="#b8605a"/><path d="M140 60 L170 100 L150 95 L130 110 L115 92Z" fill="#fff"/><path d="M0 240 L60 180 L120 240Z M240 240 L320 160 L400 240Z" fill="#1f4d3a"/><path d="M140 60 L140 30 L165 38 L140 46" fill="#ff7b2e"><animateTransform attributeName="transform" type="skewY" values="0;4;0" dur="2s" repeatCount="indefinite"/></path>`},
+ {t:'Art in the Wild',cat:'create',tag:'🎨 Create',age:'7–14',p:'Pottery on the wheel, natural dyes, plein air painting and a gallery night for the whole camp.',price:780,
+  art:`<rect width="400" height="240" fill="#ffe0e6"/><circle cx="120" cy="120" r="70" fill="#ff6b6b" opacity=".8"><animate attributeName="r" values="70;80;70" dur="4s" repeatCount="indefinite"/></circle><circle cx="220" cy="100" r="60" fill="#ffc145" opacity=".8"/><circle cx="280" cy="150" r="55" fill="#2a9d8f" opacity=".8"><animate attributeName="r" values="55;45;55" dur="5s" repeatCount="indefinite"/></circle><path d="M60 220 Q200 150 340 220" stroke="#1b1b1f" stroke-width="5" fill="none" stroke-linecap="round"/>`},
+ {t:'Sail &amp; Wind',cat:'water',tag:'⛵ Water',age:'10–17',p:'Learn to rig, tack and race small sailboats. Advanced sailors join our end-of-summer regatta.',price:1150,
+  art:`<rect width="400" height="240" fill="#cde7ff"/><rect y="160" width="400" height="80" fill="#3d7ea6"/><g><animateTransform attributeName="transform" type="translate" values="0 0;30 -3;0 0" dur="6s" repeatCount="indefinite"/><path d="M170 160 L250 160 L240 175 L180 175Z" fill="#fff"/><path d="M210 50 L210 158 L270 158Z" fill="#fffaf2"/><path d="M206 70 L206 158 L160 158Z" fill="#ff7b2e"/></g><path d="M0 190 Q50 180 100 190 T200 190 T300 190 T400 190" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>`},
+ {t:'Woodland Rangers',cat:'land',tag:'🌲 Land',age:'8–13',p:'Shelter building, tracking, plant ID and Leave No Trace skills taught by real naturalists.',price:820,
+  art:`<rect width="400" height="240" fill="#e4f1d0"/><g fill="#2f6b4f"><path d="M60 220 L100 80 L140 220Z"/><path d="M150 220 L200 40 L250 220Z" fill="#1f4d3a"/><path d="M260 220 L300 100 L340 220Z"/></g><rect y="215" width="400" height="25" fill="#7fb069"/><circle cx="320" cy="60" r="6" fill="#ffc145"><animate attributeName="cy" values="60;50;60" dur="2s" repeatCount="indefinite"/></circle><circle cx="80" cy="50" r="5" fill="#ffc145"><animate attributeName="cy" values="50;62;50" dur="2.6s" repeatCount="indefinite"/></circle>`},
+ {t:'Stage Lights',cat:'create',tag:'🎭 Create',age:'9–17',p:'Write, rehearse and perform an original musical in our open-air amphitheatre on closing night.',price:860,
+  art:`<rect width="400" height="240" fill="#2b1d3a"/><path d="M120 0 L60 240 L180 240Z" fill="#ffc145" opacity=".25"><animate attributeName="opacity" values=".25;.45;.25" dur="2s" repeatCount="indefinite"/></path><path d="M280 0 L220 240 L340 240Z" fill="#ff6b6b" opacity=".25"><animate attributeName="opacity" values=".45;.2;.45" dur="2.4s" repeatCount="indefinite"/></path><path d="M0 0 Q40 120 0 240Z M400 0 Q360 120 400 240Z" fill="#b8293c"/><rect y="210" width="400" height="30" fill="#5a3418"/><circle cx="200" cy="170" r="16" fill="#fff6e9"/><rect x="188" y="186" width="24" height="26" rx="6" fill="#fff6e9"/>`}
+];
+$('#cards').innerHTML=programs.map((p,i)=>`
+<article class="card reveal" data-cat="${p.cat}" style="transition-delay:${(i%3)*.1}s">
+  <div class="shine"></div>
+  <div class="card-art"><span class="card-tag">${p.tag}</span><span class="card-age">Ages<b>${p.age}</b></span><svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">${p.art}</svg></div>
+  <div class="card-body"><h3>${p.t}</h3><p>${p.p}</p>
+  <div class="card-foot"><div class="price">$${p.price}<small> / week</small></div><a href="#join" class="go" aria-label="Enroll">→</a></div></div>
+</article>`).join('');
+$$('#filters .chip').forEach(c=>c.onclick=()=>{$$('#filters .chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');
+  const f=c.dataset.f;$$('.card').forEach(k=>k.classList.toggle('filtered',f!=='all'&&k.dataset.cat!==f));});
+
+/* tilt + shine */
+$$('.card').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  c.style.transform=`perspective(900px) rotateY(${(x-.5)*10}deg) rotateX(${(.5-y)*10}deg) translateY(-6px)`;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');});
+  c.addEventListener('mouseleave',()=>c.style.transform='');});
+
+/* ---------- Bubbles ---------- */
+(()=>{let h='';for(let i=0;i<18;i++){const s=8+Math.random()*30;h+=`<span style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${10+Math.random()*14}s;animation-delay:${-Math.random()*20}s"></span>`}$('#bubbles').innerHTML=h;})();
+
+/* ---------- Timeline ---------- */
+const day=[
+ {h:7,m:0,t:'Rise & shine',e:'🌅',d:'A bugle (well, a counselor with a ukulele) wakes the cabins. Polar plunge optional, cocoa mandatory.'},
+ {h:8,m:0,t:'Flagpole & breakfast',e:'🥞',d:'Pancakes, announcements and the daily cabin cheer-off in the dining lodge.'},
+ {h:9,m:30,t:'Morning skills',e:'🏹',d:'Two deep-dive blocks in your chosen program: canoe strokes, climbing knots, pottery and more.'},
+ {h:12,m:30,t:'Lunch & rest hour',e:'📚',d:'Letters home, comic books and hammock naps. Everyone needs a recharge.'},
+ {h:14,m:0,t:'Lake time',e:'🏊',d:'Swim tests, the floating trampoline and the legendary zip line off the boathouse roof.'},
+ {h:16,m:30,t:'Free choice',e:'🎯',d:'Gaga ball, friendship bracelets, archery range or a nature walk. Campers choose.'},
+ {h:19,m:0,t:'Evening program',e:'🎉',d:'Capture the flag, talent shows, color wars. Every night is different.'},
+ {h:21,m:0,t:'Campfire & lights out',e:'🔥',d:'Songs, s\'mores and a story under the stars before cabins fall quiet.'}
+];
+$('#timeline').insertAdjacentHTML('beforeend',day.map(d=>`<div class="t-item reveal" data-h="${d.h+d.m/60}"><span class="t-emoji">${d.e}</span><div class="t-time">${d.h>12?d.h-12:d.h}:${String(d.m).padStart(2,'0')} ${d.h>=12?'PM':'AM'}</div><h4>${d.t}</h4><p>${d.d}</p></div>`).join(''));
+(()=>{let s='';for(let i=0;i<12;i++){const a=i/12*Math.PI*2,x1=200+Math.sin(a)*150,y1=200-Math.cos(a)*150,x2=200+Math.sin(a)*(i%3?140:128),y2=200-Math.cos(a)*(i%3?140:128);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1b1b1f" stroke-width="${i%3?2:4}" stroke-linecap="round" opacity=".5"/>`}$('#ticks').innerHTML=s;})();
+
+/* ---------- Gallery ---------- */
+const places=[
+ ['The Boathouse','Waterfront','#2a9d8f','#56c4b8',`<rect x="120" y="300" width="220" height="140" fill="#b8605a"/><path d="M100 310 L230 220 L360 310Z" fill="#6b3a4a"/><rect x="200" y="360" width="60" height="80" fill="#3a2a20"/><rect y="440" width="460" height="80" fill="#1d6f66"/>`],
+ ['Firefly Meadow','Evening','#1b263b','#3b1d6e',`<rect y="400" width="460" height="120" fill="#1f4d3a"/>${Array.from({length:22},(_,i)=>`<circle cx="${(i*73)%460}" cy="${200+(i*47)%220}" r="3" fill="#ffe27a"><animate attributeName="opacity" values="0;1;0" dur="${2+i%3}s" begin="${i*.3}s" repeatCount="indefinite"/></circle>`).join('')}`],
+ ['Granite Wall','Climbing','#ffd9a0','#ff9f6b',`<path d="M60 520 L140 120 L320 80 L400 520Z" fill="#8a7a72"/><path d="M140 120 L200 300 L170 520" stroke="#6b5e58" stroke-width="4" fill="none"/><circle cx="250" cy="250" r="12" fill="#ff7b2e"><animate attributeName="cy" values="300;200;300" dur="6s" repeatCount="indefinite"/></circle>`],
+ ['Cabin Row','Home base','#e4f1d0','#bfe8e1',`${[40,170,300].map(x=>`<rect x="${x}" y="320" width="110" height="100" fill="#6e4122"/><path d="M${x-10} 325 L${x+55} 260 L${x+120} 325Z" fill="#1f4d3a"/><rect x="${x+40}" y="360" width="30" height="60" fill="#3a2a20"/>`).join('')}<rect y="420" width="460" height="100" fill="#7fb069"/>`],
+ ['Star Dock','Astronomy','#0d1b2a','#1b263b',`${Array.from({length:60},(_,i)=>`<circle cx="${(i*97)%460}" cy="${(i*53)%360}" r="${i%5?1:2}" fill="#fff"/>`).join('')}<rect y="420" width="460" height="100" fill="#0a2b3a"/><rect x="140" y="400" width="300" height="14" fill="#5a3418"/>`],
+ ['Ember Point','Sunsets','#ff9f6b','#ff6b6b',`<circle cx="230" cy="330" r="90" fill="#ffc145"/><rect y="360" width="460" height="160" fill="#b8605a"/><rect x="150" y="390" width="160" height="4" fill="#ffc145" opacity=".6"/><rect x="190" y="420" width="80" height="4" fill="#ffc145" opacity=".4"/>`]
+];
+$('#gTrack').innerHTML=places.map(([n,tag,a,b,art])=>`<div class="g-item"><svg viewBox="0 0 460 520" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${n.length}${tag.length}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="460" height="520" fill="url(#g${n.length}${tag.length})"/>${art}</svg><div class="g-cap"><h4>${n}</h4><span>${tag}</span></div></div>`).join('');
+
+/* ---------- Testimonials ---------- */
+const testis=[
+ ['Maya came home taller, browner and about ten times more confident. She already has her bag packed for next June.','Priya R.','Parent of a 2nd-year camper','#ff7b2e'],
+ ['I learned to sail, did a solo on the island and made friends from four different countries. Best. Summer. Ever.','Theo, 14','Summit Seekers camper','#2a9d8f'],
+ ['The counselors are thoughtful, trained and genuinely kind. The daily photo updates kept us sane our first week apart.','Daniel &amp; Sam K.','Parents of twins','#1f4d3a'],
+ ['I was nervous I wouldn\'t know anyone. By night two I was leading the cabin cheer. Ask anyone in Cabin Birch.','Ava, 11','Lake Explorers camper','#b8605a']
+];
+$('#tStage').innerHTML=testis.map(([q,n,r,c])=>`<div class="t-card"><div class="stars">★★★★★</div><p class="quote">“${q}”</p><div class="who"><div class="avatar" style="background:${c}">${n[0]}</div><div style="text-align:left"><b>${n}</b><span>${r}</span></div></div></div>`).join('');
+$('#tDots').innerHTML=testis.map(()=>'<i></i>').join('');
+let ti=0;function paintT(){$$('.t-card').forEach((c,i)=>{const o=(i-ti+testis.length)%testis.length;
+  const pos=[{t:'translateX(-50%)',op:1,z:4,f:'none'},{t:'translateX(-50%) translateY(20px) rotate(4deg) scale(.94)',op:.5,z:3,f:'blur(1px)'},{t:'translateX(-50%) translateY(40px) rotate(8deg) scale(.88)',op:.2,z:2,f:'blur(2px)'},{t:'translateX(-150%) rotate(-14deg) scale(.9)',op:0,z:1,f:'none'}][o];
+  c.style.transform=pos.t;c.style.opacity=pos.op;c.style.zIndex=pos.z;c.style.filter=pos.f;});
+  $$('#tDots i').forEach((d,i)=>d.classList.toggle('on',i===ti));}
+paintT();$('#tNext').onclick=()=>{ti=(ti+1)%testis.length;paintT()};$('#tPrev').onclick=()=>{ti=(ti-1+testis.length)%testis.length;paintT()};
+let tTimer=setInterval(()=>$('#tNext').click(),6000);$('#tStage').onmouseenter=()=>clearInterval(tTimer);$('#tStage').onmouseleave=()=>tTimer=setInterval(()=>$('#tNext').click(),6000);
+
+/* ---------- Pricing ---------- */
+const plans={day:[['Sprout','One week, 9am–4pm',395,['Daily program blocks','Lunch & snacks','Lake time','Bus from 4 towns']],['Trailblazer','Two weeks, 9am–4pm',740,['Everything in Sprout','Two program tracks','Friday family BBQ','Camp T-shirt & bottle'],1],['Full Summer','Eight weeks, 9am–4pm',2600,['Everything in Trailblazer','Unlimited track swaps','Overnight island trip','Priority 2028 booking']]],
+ over:[['Cabin Week','One week, sleepaway',890,['Cabin & all meals','Two program tracks','Nightly campfire','Photo updates for parents']],['Classic Session','Three weeks, sleepaway',2450,['Everything in Cabin Week','Overnight canoe trip','Mid-session visitor day','Laundry service'],1],['Grand Summer','Seven weeks, sleepaway',5400,['Everything in Classic','Backcountry expedition','Leadership track','Lifetime alumni pin']]]};
+function paintPlans(mode){$('#plans').innerHTML=plans[mode].map(([n,d,a,f,feat],i)=>`<div class="plan reveal in ${feat?'featured':''}" style="transition-delay:${i*.08}s">${feat?'<span class="badge">★ MOST LOVED</span>':''}<h3>${n}</h3><p class="desc">${d}</p><div class="amt"><sup>$</sup><span data-amt="${a}">0</span></div><div class="per">per camper</div><ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul><a href="#join" class="btn ${feat?'btn-primary':'btn-ghost'}">Reserve ${n} <span class="arrow">→</span></a></div>`).join('');
+  $$('[data-amt]').forEach(el=>countUp(el,+el.dataset.amt,900));}
+$$('#toggle button').forEach((b,i)=>b.onclick=()=>{$$('#toggle button').forEach(x=>x.classList.remove('on'));b.classList.add('on');movePill(b);paintPlans(b.dataset.mode);});
+function movePill(b){const p=$('#pill');p.style.width=b.offsetWidth+'px';p.style.transform=`translateX(${b.offsetLeft-6}px)`;}
+addEventListener('load',()=>movePill($('#toggle button.on')));addEventListener('resize',()=>movePill($('#toggle button.on')));
+
+/* ---------- FAQ ---------- */
+const faqs=[['What does a typical camper bring?','We send a detailed packing list after enrollment. The short version: sturdy shoes, a sleeping bag, a reusable water bottle, a flashlight and a sense of humor. Phones stay home; we post daily photos for families instead.'],
+ ['How are counselors chosen and trained?','Every counselor passes background checks, holds first aid and CPR certification, and completes a 10-day on-site training covering safety, inclusion and child development. Waterfront staff are certified lifeguards.'],
+ ['Can my child attend with a friend?','Yes! List up to two cabin-mate requests on the registration form and we honor mutual requests whenever ages line up.'],
+ ['What about allergies and medical needs?','Our health lodge is staffed 24/7 by a registered nurse. The kitchen is nut-aware and prepares vegetarian, vegan, gluten-free and other diets on request.'],
+ ['Is financial aid available?','About one in four Wildpine campers receives aid. Scholarships cover 25% to 100% of tuition and applications are reviewed on a rolling basis.']];
+$('#faqList').innerHTML=faqs.map(([q,a],i)=>`<div class="faq-item reveal ${i===0?'open':''}"><button class="faq-q">${q}<span class="plus"></span></button><div class="faq-a"><div><p>${a}</p></div></div></div>`).join('');
+$$('.faq-q').forEach(b=>b.onclick=()=>{const it=b.parentElement,was=it.classList.contains('open');$$('.faq-item').forEach(x=>x.classList.remove('open'));if(!was)it.classList.add('open');});
+
+/* ---------- Split text ---------- */
+$$('.split-text').forEach(el=>{let k=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.append(' ');return}const wd=document.createElement('span');wd.style.cssText='display:inline-block;white-space:nowrap';[...w].forEach(ch=>{const s=document.createElement('span');s.className='ch';s.textContent=ch;s.style.transitionDelay=(k++*.025)+'s';wd.append(s)});f.append(wd)});c.replaceWith(f)}else walk(c)})};walk(el);});
+
+/* ---------- Count-up ---------- */
+function countUp(el,to,dur=1600,suffix=''){const st=performance.now();const fmt=n=>to>=1900&&to<2100?n:n.toLocaleString();
+  (function f(t){const p=Math.min((t-st)/dur,1),e=1-Math.pow(1-p,4);el.textContent=fmt(Math.round(to*e))+suffix;if(p<1)requestAnimationFrame(f)})(st);}
+
+/* ---------- Reveal observer ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');
+  $$('[data-count]',t).forEach(n=>countUp(n,+n.dataset.count,1800,n.dataset.suffix||''));io.unobserve(t)}),{threshold:.15});
+$$('.reveal,.split-text').forEach(el=>io.observe(el));
+
+/* ---------- Scroll-driven stuff ---------- */
+const nav=$('#nav'),prog=$('#progress'),hero=$('.hero'),layers=$$('[data-depth]',hero),items=$$('.t-item'),fill=$('#tlFill'),hand=$('#hand'),arc=$('#dialArc'),gal=$('#gallery'),track=$('#gTrack'),gProg=$('#gProg'),ring=$('#ttRing'),toTop=$('#toTop');
+let lastY=0,ticking=false;
+function onScroll(){const y=scrollY,H=document.documentElement.scrollHeight-innerHeight,p=y/H;
+  prog.style.width=p*100+'%';ring.style.strokeDashoffset=163.4*(1-p);toTop.classList.toggle('show',y>innerHeight);
+  nav.classList.toggle('hide',y>lastY&&y>300);lastY=y;
+  if(y<innerHeight&&!reduce)layers.forEach(l=>l.style.transform=`translateY(${y*l.dataset.depth*-.5+(l.classList.contains('sun')?0:0)}px)${l.classList.contains('sun')?' translate(-50%,-50%)':''}`);
+  // timeline
+  const tl=$('#timeline').getBoundingClientRect(),mid=innerHeight*.55;fill.style.height=Math.max(0,Math.min(tl.height-16,mid-tl.top))+'px';
+  let act=null;items.forEach(it=>{const r=it.getBoundingClientRect();if(r.top<mid)act=it});items.forEach(i=>i.classList.toggle('active',i===act));
+  const h=act?+act.dataset.h:7;hand.style.transform=`rotate(${(h%12)/12*360}deg)`;arc.style.strokeDashoffset=1106*(1-(h-7)/14);
+  if(act){const d=day[items.indexOf(act)];$('#clockTime').textContent=`${d.h>12?d.h-12:d.h}:${String(d.m).padStart(2,'0')}`;$('#clockLbl').textContent=d.t}
+  // gallery horizontal
+  const gr=gal.getBoundingClientRect(),gp=Math.min(1,Math.max(0,-gr.top/(gr.height-innerHeight)));const max=track.scrollWidth-innerWidth;
+  track.style.transform=`translateX(${-gp*max}px)`;gProg.style.width=gp*100+'%';
+  ticking=false;}
+addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(onScroll);ticking=true}},{passive:true});onScroll();
+// fix sun transform (it uses translate(-50%,-50%) in CSS)
+$('.hero .sun').classList.add('sun');
+toTop.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+$('#burger').onclick=()=>$('#navLinks').classList.toggle('open');
+$$('#navLinks a').forEach(a=>a.onclick=()=>$('#navLinks').classList.remove('open'));
+
+/* ---------- Cursor + magnetic ---------- */
+(()=>{const d=$('.cursor-dot'),r=$('.cursor-ring');let mx=-100,my=-100,rx=-100,ry=-100;
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;d.style.transform=`translate(${mx-4}px,${my-4}px)`});
+(function loop(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;r.style.transform=`translate(${rx-r.offsetWidth/2}px,${ry-r.offsetHeight/2}px)`;requestAnimationFrame(loop)})();
+d.style.left=r.style.left='0';d.style.top=r.style.top='0';
+document.addEventListener('mouseover',e=>{r.classList.toggle('hover',!!e.target.closest('a,button,.card,input'))});
+$$('.magnetic').forEach(m=>{m.addEventListener('mousemove',e=>{const b=m.getBoundingClientRect();m.style.transform=`translate(${(e.clientX-b.left-b.width/2)*.3}px,${(e.clientY-b.top-b.height/2)*.4}px)`});m.addEventListener('mouseleave',()=>m.style.transform='')});})();
+document.querySelectorAll('.cursor-dot,.cursor-ring').forEach(el=>el.style.transform='translate(-100px,-100px)');
+
+/* ---------- Stars canvas ---------- */
+(()=>{const c=$('#stars'),x=c.getContext('2d');let W,H,stars=[],shoot=null;
+function size(){W=c.width=c.offsetWidth*devicePixelRatio;H=c.height=c.offsetHeight*devicePixelRatio;stars=Array.from({length:220},()=>({x:Math.random()*W,y:Math.random()*H*.8,r:Math.random()*1.4*devicePixelRatio+.3,p:Math.random()*Math.PI*2,s:.5+Math.random()*2}))}
+size();addEventListener('resize',size);
+(function draw(t){x.clearRect(0,0,W,H);stars.forEach(s=>{x.globalAlpha=.4+.6*Math.abs(Math.sin(t/1000*s.s+s.p));x.fillStyle='#fff';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()});
+  if(!shoot&&Math.random()<.006)shoot={x:Math.random()*W*.7,y:Math.random()*H*.3,l:0};
+  if(shoot){shoot.l+=14*devicePixelRatio;const g=x.createLinearGradient(shoot.x+shoot.l,shoot.y+shoot.l*.4,shoot.x+shoot.l-120,shoot.y+shoot.l*.4-48);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');
+    x.globalAlpha=1;x.strokeStyle=g;x.lineWidth=2*devicePixelRatio;x.beginPath();x.moveTo(shoot.x+shoot.l,shoot.y+shoot.l*.4);x.lineTo(shoot.x+shoot.l-120,shoot.y+shoot.l*.4-48);x.stroke();if(shoot.l>W*.5)shoot=null}
+  requestAnimationFrame(draw)})(0);})();
+
+/* ---------- Fire canvas ---------- */
+(()=>{const c=$('#fire'),x=c.getContext('2d');let W,H,parts=[],boost=0;
+function size(){W=c.width=c.offsetWidth*devicePixelRatio;H=c.height=c.offsetHeight*devicePixelRatio}size();addEventListener('resize',size);
+function spawn(n,sparky){for(let i=0;i<n;i++){const sp=sparky||Math.random()<.04;parts.push({x:W/2+(Math.random()-.5)*110*devicePixelRatio,y:H-75*devicePixelRatio,vx:(Math.random()-.5)*(sp?3:.8),vy:-(sp?4+Math.random()*4:1.5+Math.random()*2.5)*devicePixelRatio,life:1,decay:sp?.008:.014+Math.random()*.012,r:(sp?2:16+Math.random()*22)*devicePixelRatio,spark:sp})}}
+(function loop(){x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';spawn(4+boost);boost*=.94;
+  parts=parts.filter(p=>p.life>0);parts.forEach(p=>{p.x+=p.vx+Math.sin(p.y/30)*.4;p.y+=p.vy;p.life-=p.decay;
+    const a=Math.max(p.life,0);const r=p.spark?p.r:p.r*a;
+    const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,r);const hue=p.spark?40:15+a*35;
+    g.addColorStop(0,`hsla(${hue+10},100%,${p.spark?75:50+a*14}%,${p.spark?a:a*.55})`);g.addColorStop(1,`hsla(${hue},100%,50%,0)`);x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,Math.max(r,.1),0,7);x.fill()});
+  x.globalCompositeOperation='source-over';requestAnimationFrame(loop)})();
+$('#fireWrap').addEventListener('click',()=>{boost=14;spawn(40,true)});})();
+
+/* ---------- Typewriter stories ---------- */
+const stories=['Legend says the loon on Lake Ember only calls when someone at camp makes a brand-new friend. Listen closely tonight.',
+ 'In 1987 the very first Wildpine campers buried a time capsule under the old pine. Nobody remembers exactly which pine.',
+ 'If you see a light bobbing across the water after midnight, that\'s Old Gus the lighthouse keeper. He just wants his canoe back.',
+ 'Every cabin carves one word into the rafters on the last night. Cabin Birch\'s first word, forty years ago, was "again."'];
+let si=0,typing;function tell(){clearInterval(typing);const s=stories[si++%stories.length],el=$('#storyText');let i=0;el.textContent='';
+  typing=setInterval(()=>{el.textContent=s.slice(0,++i);if(i>=s.length)clearInterval(typing)},28)}
+$('#nextStory').onclick=tell;
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){tell();o.disconnect()}},{threshold:.4}).observe($('#campfire'));
+
+/* ---------- Countdown ---------- */
+(()=>{const target=new Date('2027-06-20T09:00:00');const el=$('#countdown');
+function tick(){let d=Math.max(0,target-new Date());const u=[['Days',864e5],['Hours',36e5],['Mins',6e4],['Secs',1e3]].map(([l,ms])=>{const v=Math.floor(d/ms);d-=v*ms;return[l,v]});
+  el.innerHTML=u.map(([l,v])=>`<div class="cd"><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('')}tick();setInterval(tick,1000);})();
+
+/* ---------- Signup + confetti ---------- */
+$('#signup').onsubmit=e=>{e.preventDefault();$('#formMsg').textContent='🎉 You\'re on the list! (Demo only: nothing was sent.)';e.target.reset();
+  const cols=['#ffc145','#ff7b2e','#2a9d8f','#7fb069','#ff6b6b','#fff6e9'],b=e.target.getBoundingClientRect();
+  for(let i=0;i<120;i++){const p=document.createElement('div');p.className='confetti';p.style.background=cols[i%cols.length];p.style.left=b.left+b.width/2+'px';p.style.top=b.top+'px';document.body.append(p);
+    const a=Math.random()*Math.PI*2,v=6+Math.random()*10,dx=Math.cos(a)*v*40,dy=Math.sin(a)*v*30-200;
+    p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy+500}px) rotate(${Math.random()*1080}deg)`,opacity:0}],{duration:1600+Math.random()*1200,easing:'cubic-bezier(.2,.6,.4,1)'}).onfinish=()=>p.remove()}};
+
+paintPlans('day');
+</script>
+</body>
+</html>
